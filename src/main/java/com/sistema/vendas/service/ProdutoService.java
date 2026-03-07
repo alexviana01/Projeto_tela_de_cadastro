@@ -34,4 +34,14 @@ public class ProdutoService {
         Produto produto = buscarPorId(id);
         repository.delete(produto);
     }
+
+    public long contarTotalProdutos() {
+        return repository.count();
+    }
+
+    public List<Produto> buscarProdutosComEstoqueBaixo(int limite) {
+        return repository.findAll().stream()
+                .filter(p -> p.getEstoque() != null && p.getEstoque() < limite)
+                .collect(java.util.stream.Collectors.toList());
+    }
 }

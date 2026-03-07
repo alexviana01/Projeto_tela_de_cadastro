@@ -11,6 +11,7 @@
 /app/src/main/java/com/sistema/vendas/exception/EstoqueInsuficienteException.java
 /app/src/main/java/com/sistema/vendas/controller/ClienteController.java
 /app/src/main/java/com/sistema/vendas/repository/ClienteRepository.java
+/app/src/main/java/com/sistema/vendas/controller/ViewController.java
 /app/src/main/java/com/sistema/vendas/service/ProdutoService.java
 /app/src/main/java/com/sistema/vendas/dto/VendaRequest.java
 /app/src/main/java/com/sistema/vendas/model/Cliente.java

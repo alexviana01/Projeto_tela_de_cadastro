@@ -8,6 +8,7 @@ import com.sistema.vendas.model.VendaItem;
 import com.sistema.vendas.repository.ProdutoRepository;
 import com.sistema.vendas.repository.VendaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,12 +34,23 @@ public class VendaService {
     private GatewayPagamento gatewayPagamento;
 
     /**
+     * Retorna a lista de todas as vendas realizadas para o histórico.
+     */
+    public List<Venda> listarTodas() {
+        return vendaRepository.findAll();
+    }
+
+    public long contarTotalVendas() {
+        return vendaRepository.count();
+    }
+
+    public List<Venda> buscarVendasRecentes(int limit) {
+        return vendaRepository.findRecentSales(PageRequest.of(0, limit));
+    }
+
+    /**
      * Processa uma venda completa: valida estoque, calcula total, processa pagamento,
      * persiste a venda e deduz estoque.
-     * @param cliente O cliente que está comprando.
-     * @param itensPedido Com um mapa de Produto ID e Quantidade desejada.
-     * @param tipoPagamento O método de pagamento escolhido.
-     * @return Status final da operação.
      */
     @Transactional
     public String realizarVenda(Cliente cliente, Map<Long, Integer> itensPedido, String tipoPagamento) {

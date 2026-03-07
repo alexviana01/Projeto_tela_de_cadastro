@@ -34,4 +34,8 @@ public class ClienteService {
         Cliente cliente = buscarPorId(id);
         repository.delete(cliente);
     }
+
+    public long contarTotalClientes() {
+        return repository.count();
+    }
 }

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Caixa PDV - StoreManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7f6; }
+        .total-card { background: #212529; color: #ffc107; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .carrinho-scroll { max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">🏪 STORE MANAGER PRO</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">📊 Dashboard</a>
+                <a class="nav-link" href="/clientes">👥 Clientes</a>
+                <a class="nav-link" href="/produtos">📦 Estoque</a>
+                <a class="nav-link active btn btn-warning text-dark fw-bold ms-lg-3 px-3" href="/vendas">💰 NOVA VENDA</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container bg-white p-4 rounded shadow">
+        <div class="row">
+            <div class="col-md-7 border-end">
+                <h2 class="text-warning mb-4 fw-bold">🛒 Ponto de Venda (PDV)</h2>
+                <form id="vendaForm" class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">Cliente</label>
+                        <select id="clienteId" class="form-select select2" required>
+                            <option value="">Selecione o cliente...</option>
+                            <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nome}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Forma de Pagamento</label>
+                        <select id="tipoPagamento" class="form-select" required>
+                            <option value="CREDITO">Cartão de Crédito</option>
+                            <option value="DEBITO">Cartão de Débito</option>
+                            <option value="PIX">PIX / Dinheiro</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-4 bg-light p-3 rounded border">
+                        <h6 class="fw-bold mb-3">Adicionar Itens</h6>
+                        <div class="row g-2">
+                            <div class="col-md-7">
+                                <select id="pId" class="form-select">
+                                    <option value="">Escolha um produto...</option>
+                                    <option th:each="p : ${produtos}" th:value="${p.id}" th:data-preco="${p.preco}" th:text="${p.nome} + ' (R$ ' + ${p.preco} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="number" id="qtd" class="form-control" value="1" min="1">
+                            </div>
+                            <div class="col-md-3">
+                                <button type="button" class="btn btn-dark w-100 fw-bold" onclick="add()">+ INCLUIR</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-4 carrinho-scroll">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Total</th><th></th></tr>
+                            </thead>
+                            <tbody id="cBody"></tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-md-5">
+                <div class="total-card text-center">
+                    <h6 class="mb-2">VALOR TOTAL</h6>
+                    <h1 class="display-3 fw-bold">R$ <span id="vTotal">0.00</span></h1>
+                </div>
+
+                <button type="submit" form="vendaForm" class="btn btn-warning btn-lg w-100 mt-4 fw-bold shadow">
+                    ✅ FINALIZAR VENDA
+                </button>
+
+                <div id="proc" class="text-center mt-4 d-none">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2 fw-bold">Processando pagamento...</p>
+                </div>
+
+                <div class="mt-5">
+                    <h6 class="fw-bold border-bottom pb-2">Vendas Hoje:</h6>
+                    <div class="list-group list-group-flush small overflow-auto" style="max-height: 200px;">
+                        <div th:each="v : ${historicoVendas}" class="list-group-item d-flex justify-content-between px-0">
+                            <span th:text="${v.cliente.nome}"></span>
+                            <span class="fw-bold text-success" th:text="'R$ ' + ${v.valorTotal}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let car = [];
+        function add() {
+            const s = document.getElementById('pId'); const id = s.value; if(!id) return;
+            const n = s.options[s.selectedIndex].text.split(' (')[0];
+            const p = parseFloat(s.options[s.selectedIndex].getAttribute('data-preco'));
+            const q = parseInt(document.getElementById('qtd').value);
+            car.push({id, n, q, p}); render();
+        }
+        function render() {
+            const b = document.getElementById('cBody'); b.innerHTML = ''; let t = 0;
+            car.forEach((i, idx) => {
+                const sub = i.p * i.q; t += sub;
+                b.innerHTML += `<tr><td>${i.n}</td><td>${i.q}</td><td>${i.p}</td><td>R$ ${sub.toFixed(2)}</td><td><button class="btn btn-sm btn-outline-danger" onclick="car.splice(${idx},1);render()">X</button></td></tr>`;
+            });
+            document.getElementById('vTotal').innerText = t.toFixed(2);
+        }
+        document.getElementById('vendaForm').onsubmit = function(e) {
+            e.preventDefault(); if(car.length === 0) return alert('O carrinho está vazio!');
+            document.getElementById('proc').classList.remove('d-none');
+            const it = {}; car.forEach(i => it[i.id] = i.q);
+            fetch('/api/vendas/checkout', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ clienteId: document.getElementById('clienteId').value, tipoPagamento: document.getElementById('tipoPagamento').value, itens: it })
+            }).then(r => r.text()).then(m => { alert(m); location.reload(); });
+        };
+    </script>
+</body>
+</html>

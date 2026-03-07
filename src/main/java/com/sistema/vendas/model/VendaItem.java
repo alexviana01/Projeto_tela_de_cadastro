@@ -1,10 +1,6 @@
 package com.sistema.vendas.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.math.BigDecimal;
 
 /**
@@ -12,9 +8,6 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "venda_itens")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class VendaItem {
 
     @Id
@@ -32,4 +25,54 @@ public class VendaItem {
     private Integer quantidade;
 
     private BigDecimal precoUnitario;
+
+    public VendaItem() {}
+
+    public VendaItem(Long id, Venda venda, Produto produto, Integer quantidade, BigDecimal precoUnitario) {
+        this.id = id;
+        this.venda = venda;
+        this.produto = produto;
+        this.quantidade = quantidade;
+        this.precoUnitario = precoUnitario;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Venda getVenda() {
+        return venda;
+    }
+
+    public void setVenda(Venda venda) {
+        this.venda = venda;
+    }
+
+    public Produto getProduto() {
+        return produto;
+    }
+
+    public void setProduto(Produto produto) {
+        this.produto = produto;
+    }
+
+    public Integer getQuantidade() {
+        return quantidade;
+    }
+
+    public void setQuantidade(Integer quantidade) {
+        this.quantidade = quantidade;
+    }
+
+    public BigDecimal getPrecoUnitario() {
+        return precoUnitario;
+    }
+
+    public void setPrecoUnitario(BigDecimal precoUnitario) {
+        this.precoUnitario = precoUnitario;
+    }
 }
